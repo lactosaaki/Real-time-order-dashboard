@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real-Time Order Dashboard</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+
+            font-family: Arial, sans-serif;
+
+            min-height: 100vh;
+
+            overflow-x: hidden;
+
+            background: linear-gradient(
+                -45deg,
+                #0f172a,
+                #1e1b4b,
+                #312e81,
+                #0f766e
+            );
+
+            background-size: 400% 400%;
+
+            animation: gradientBG 15s ease infinite;
+
+            padding: 40px;
+
+            color: white;
+        }
+
+        @keyframes gradientBG {
+
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .particles {
+
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            overflow: hidden;
+
+            z-index: -1;
+        }
+
+        .particle {
+
+            position: absolute;
+
+            width: 10px;
+            height: 10px;
+
+            background: rgba(255,255,255,0.15);
+
+            border-radius: 50%;
+
+            animation: float 15s linear infinite;
+        }
+
+        @keyframes float {
+
+            from {
+
+                transform: translateY(100vh) scale(0);
+
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            to {
+
+                transform: translateY(-10vh) scale(1);
+
+                opacity: 0;
+            }
+        }
+
+        .container {
+
+            max-width: 1300px;
+
+            margin: auto;
+        }
+
+        .header {
+
+            text-align: center;
+
+            margin-bottom: 35px;
+
+            animation: fadeDown 1s ease;
+        }
+
+        @keyframes fadeDown {
+
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+
+            font-size: 52px;
+
+            font-weight: bold;
+
+            background: linear-gradient(
+                to right,
+                #38bdf8,
+                #a78bfa,
+                #f472b6
+            );
+
+            -webkit-background-clip: text;
+
+            -webkit-text-fill-color: transparent;
+
+            margin-bottom: 10px;
+        }
+
+        .header p {
+
+            font-size: 18px;
+
+            color: rgba(255,255,255,0.75);
+        }
+
+        .stats {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+
+            gap: 25px;
+
+            margin-bottom: 35px;
+        }
+
+        .stat-box {
+
+            background: rgba(255,255,255,0.08);
+
+            backdrop-filter: blur(14px);
+
+            border: 1px solid rgba(255,255,255,0.1);
+
+            padding: 30px;
+
+            border-radius: 25px;
+
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+
+            transition: 0.4s ease;
+
+            animation: fadeUp 1s ease;
+        }
+
+        .stat-box:hover {
+
+            transform: translateY(-8px) scale(1.03);
+
+            box-shadow: 0 12px 35px rgba(56,189,248,0.3);
+        }
+
+        @keyframes fadeUp {
+
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-box h2 {
+
+            font-size: 42px;
+
+            margin-bottom: 12px;
+        }
+
+        .stat-box p {
+
+            color: rgba(255,255,255,0.75);
+        }
+
+        .live-indicator {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        .dot {
+
+            width: 14px;
+            height: 14px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        @keyframes pulseGlow {
+
+            0% {
+
+                box-shadow: 0 0 0px #22c55e;
+            }
+
+            50% {
+
+                box-shadow: 0 0 20px #22c55e;
+            }
+
+            100% {
+
+                box-shadow: 0 0 0px #22c55e;
+            }
+        }
+
+        .card {
+
+            background: rgba(255,255,255,0.08);
+
+            backdrop-filter: blur(14px);
+
+            border: 1px solid rgba(255,255,255,0.1);
+
+            border-radius: 30px;
+
+            overflow: hidden;
+
+            animation: fadeUp 1.2s ease;
+
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+        }
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+        }
+
+        th {
+
+            background: rgba(255,255,255,0.08);
+
+            padding: 20px;
+
+            color: #38bdf8;
+
+            font-size: 15px;
+
+            letter-spacing: 1px;
+        }
+
+        td {
+
+            padding: 20px;
+
+            text-align: center;
+
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+
+            transition: 0.3s ease;
+        }
+
+        tr {
+
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+
+            from {
+
+                opacity: 0;
+
+                transform: translateX(-60px);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform: translateX(0);
+            }
+        }
+
+        tr:hover {
+
+            background: rgba(255,255,255,0.05);
+
+            transform: scale(1.01);
+        }
+
+        .badge {
+
+            padding: 8px 16px;
+
+            border-radius: 999px;
+
+            font-weight: bold;
+
+            font-size: 13px;
+
+            animation: badgePulse 2s infinite;
+        }
+
+        @keyframes badgePulse {
+
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .pending {
+
+            background: linear-gradient(to right, #f59e0b, #fbbf24);
+
+            color: white;
+        }
+
+        .shipped {
+
+            background: linear-gradient(to right, #3b82f6, #60a5fa);
+
+            color: white;
+        }
+
+        .delivered {
+
+            background: linear-gradient(to right, #10b981, #34d399);
+
+            color: white;
+        }
+
+        .insert {
+
+            color: #4ade80;
+
+            font-weight: bold;
+        }
+
+        .update {
+
+            color: #60a5fa;
+
+            font-weight: bold;
+        }
+
+        .delete {
+
+            color: #f87171;
+
+            font-weight: bold;
+        }
+
+        .footer {
+
+            text-align: center;
+
+            margin-top: 25px;
+
+            color: rgba(255,255,255,0.6);
+
+            animation: fadeUp 1.5s ease;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="particles">
+
+    <div class="particle" style="left:10%; animation-delay:0s;"></div>
+    <div class="particle" style="left:20%; animation-delay:2s;"></div>
+    <div class="particle" style="left:35%; animation-delay:4s;"></div>
+    <div class="particle" style="left:50%; animation-delay:1s;"></div>
+    <div class="particle" style="left:70%; animation-delay:3s;"></div>
+    <div class="particle" style="left:85%; animation-delay:5s;"></div>
+
+</div>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>Real-Time Order Dashboard</h1>
+
+        <p>
+            PostgreSQL + FastAPI + WebSockets
+        </p>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-box">
+
+            <h2 id="total-orders">0</h2>
+
+            <p>Total Live Orders</p>
+
+        </div>
+
+        <div class="stat-box">
+
+            <h2 class="live-indicator">
+
+                <span class="dot"></span>
+
+                LIVE
+
+            </h2>
+
+            <p>WebSocket Active</p>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Status</th>
+                    <th>Operation</th>
+                    <th>Updated At</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="table-body">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="footer">
+
+        Real-Time Event Driven Architecture Demo
+
+    </div>
+
+</div>
+
+<script>
+
+    const ws = new WebSocket("ws://127.0.0.1:8000/ws");
+
+    let totalOrders = 0;
+
+    ws.onmessage = function(event) {
+
+        const data = JSON.parse(event.data);
+
+        totalOrders++;
+
+        document.getElementById("total-orders").innerText = totalOrders;
+
+        const statusClass = data.status.toLowerCase();
+
+        const operationClass = data.operation.toLowerCase();
+
+        const row = `
+            <tr>
+
+                <td>${data.id}</td>
+
+                <td>${data.customer_name}</td>
+
+                <td>${data.product_name}</td>
+
+                <td>
+                    <span class="badge ${statusClass}">
+                        ${data.status}
+                    </span>
+                </td>
+
+                <td class="${operationClass}">
+                    ${data.operation}
+                </td>
+
+                <td>
+                    ${new Date(data.updated_at).toLocaleString()}
+                </td>
+
+            </tr>
+        `;
+
+        document.getElementById("table-body").innerHTML =
+            row + document.getElementById("table-body").innerHTML;
+    };
+
+</script>
+
+</body>
+</html>
